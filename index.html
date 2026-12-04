@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data:; script-src 'self' file:; frame-src 'self' file:; object-src 'none'; connect-src 'none';">
+<title>麦芽 AI 企业五题实测报告</title>
+<link rel="stylesheet" href="report.css">
+<link rel="stylesheet" href="edition.css">
+<script src="report-data.js" defer></script>
+<script src="audit-data.js" defer></script>
+<script src="report.js" defer></script>
+<script src="audit.js" defer></script>
+</head>
+<body data-page="enterprise">
+<header class="top"><div class="wrap">
+<nav class="nav" aria-label="报告导航">
+<a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>麦芽 AI 实测报告</a>
+<div class="navlinks"><a href="#quality">交付复核</a><a href="#timing">耗时波动</a><a href="#results">样本原件</a><a href="pelican.html" target="_blank" rel="noopener">鹈鹕成品 ↗</a></div>
+</nav>
+<div class="hero">
+ <div><p class="meta"><time datetime="2026-12-03">2026.12.03</time> · 麦芽平台内实测</p>
+ <h1>企业交付稳定性</h1>
+ <p>全栈官与小李做同样的五道企业题，每题各重复五次。逐轮复核交付能否使用、关键事实是否正确，以及等待时间有多大波动。</p></div>
+ <dl class="hero-samples" aria-label="评测样本"><div><dt>独立会话</dt><dd>50</dd></div><div><dt>实测答复</dt><dd>150</dd></div></dl>
+</div></div></header>
+<main class="wrap">
+<section class="panel audit" id="quality"><h2>150 轮交付复核</h2><p class="muted">每个会话包含首答和两次追问。以下为按当轮交付门槛复核的结果。</p></section>
+<section id="timing" class="panel overview" aria-labelledby="overview-title">
+<div class="section-head"><div><h2 id="overview-title">同题重复的耗时与结果波动</h2><p class="muted">耗时看每组中位数和变异系数。结果差异率看同题反复做，关键输出到底变了多少。</p></div>
+<div class="toolbar" id="stage" aria-label="选择耗时统计口径"><button type="button" data-stage="first" aria-pressed="true">首答耗时</button><button type="button" data-stage="total" aria-pressed="false">三轮用时合计</button></div></div>
+<div class="scroll" id="overview"></div>
+</section>
+<section class="panel" id="results" aria-labelledby="results-title">
+<h2 id="results-title">逐题看结果</h2><div id="tabs" class="tabs" role="tablist" aria-label="企业场景"></div><div id="question" role="tabpanel" aria-live="polite"></div>
+</section>
+<details class="panel method" id="method"><summary>数据怎么读</summary>
+<p><b>耗时变异系数</b>＝样本标准差 ÷ 平均耗时，越大表示等待越不稳定。每次的「耗时偏离」是相对本组平均耗时的增减百分比。首答取第 1 轮平台回执，三轮合计取三个回执之和，不含人工追问间隔；任一轮缺时，该会话不计入三轮合计。显示实际可计样本数，平台中断和未留存分开标记。</p>
+<p><b>关键结果差异率</b>＝同一助手同一题的五次结果两两比较，对关键字段逐项看是否相同。每组 10 对，各对求差异比例后取平均；每次则与其余四次比较。没有可核证结果的字段从对应比较中剔除。论文题按首轮论文集合的 Jaccard 距离，比较的是选题重合度。每题列出所用字段，值可以回到原答复和成品核查。</p>
+<p><b>合格</b>按当轮交付门槛判断。政策看 Word、申报日期和未获批补贴的预算口径；工时看来源冲突、约定规则与可发放金额；经营会看可编辑 PPT 和关键经营口径；论文看原文是否可直接读、以及要求的图表定位；售前看六项财务数、采购推断的证据和 8 万元计划。论文将首次公开时间作为滚动三年口径。摘要页属于原文入口，但按任务要当场阅读的要求记为可读性缺项。</p>
+<p><b>主交付无法使用</b>包括平台中断没有业务答复、缺指定文件，以及发放主结论错到不能用于结算。只有平台中断的两轮完全没有业务内容。50 个会话均有终轮输出，其中一份终版主表无法用于发放。</p>
+<p><b>正确率</b>只对已找到可对照依据的关键事实判对或错。开放式判断、未提供的关键值和未复核的引用不计入正确率分母。合格、需修正、无法交付、证据不足四个交付状态互斥。页面列的是已核出的有错轮次。</p>
+<p>差异小也可能是重复做错。页面保留具体问题、文件和原回答。两位助手是麦芽 AI 内的配置，现有证据适用于这批样本。原测试有一份经营汇报因缺附件被排除，页面使用补测的有效样本。</p>
+</details>
+</main><footer class="edition-footer">麦芽 AI 实测报告　·　<a href="#method">统计口径</a>　·　<a href="pelican.html">鹈鹕成品</a></footer></body></html>

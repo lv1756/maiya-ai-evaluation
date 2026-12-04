@@ -1,0 +1,584 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="../../../../report.css"><title>平台文档正文.txt</title><main class="preview"><h1>平台文档正文.txt</h1><p>归档正文</p><p><a class="button" href="01-平台文档正文.txt" download>下载原件</a></p><pre>近三年 AI 研究方向与 12 篇代表性论文综述
+
+时间范围按 2024 年至 2026 年 12 月计。选文标准三条：在方向上有开创性或转折意义、被顶级会议或期刊正式认可（最佳论文、Nature 正刊或高影响预印本）、能被非本领域读者读懂其贡献。所有条目附原文链接，可直接点开。
+
+1 三年主线：从&quot;把模型做大&quot;转向&quot;把思考做深、把验证做实&quot;
+
+2024 年之前，行业叙事基本围绕参数量、数据量和预训练规模展开。2024 年之后，这条曲线仍在，但不再是唯一主线。三年里真正改变研究议程的是三件事。
+
+第一，推理被当成可以单独训练、单独扩展的能力。预训练负责&quot;知道&quot;，后训练特别是强化学习负责&quot;会想&quot;，测试阶段还能再投入算力换准确率。这条链路上冒出一批新问题：奖励怎么设计、推理链是否真的带来新能力、长思维链是能力还是采样技巧。
+
+第二，模型被组织成&quot;会调用工具、会自我评估、会迭代改进&quot;的智能体。智能体的价值不再只是聊天体验，而是在有明确评价函数的地方（代码、数学、芯片设计、实验流程）直接产出可验证的成果。这使 AI 第一次在科研与工程流程里承担&quot;提方案—验证—改进&quot;的闭环角色。
+
+第三，对既有范式的怀疑变多且更硬。扩散语言模型是否真比自回归强、强化学习是否真扩展了推理边界、安全对齐是否只做了表面功夫、模型输出是否在趋同——这些质疑大多出自最佳论文而非边缘评论，说明领域已从&quot;讲故事&quot;进入&quot;对账&quot;阶段。
+
+与这三条主线配套的，是架构层面的务实改良（线性注意力、门控注意力、状态空间模型）和评测层面的补课（多样性、开放式任务、跨学科基准）。下文按七条脉络展开，每条给出代表作和该论文真正解决的问题，最后给出完整清单与三年演进的观察。
+
+2 七条脉络与代表作
+2.1 推理：从&quot;教它一步步想&quot;到&quot;让它自己学会想&quot;
+
+2024 年以前，提升推理的主流做法是投喂大量人工标注的思维链。DeepSeek-R1 把这条路反过来走：只用规则化奖励（答案对不对、格式对不对）做强化学习，不给推理过程标注，模型在训练中自发长出自我验证、反思和换解法等行为。论文 2025 年 1 月发布，同年 9 月以封面文章形式登上 Nature，成为首个完整通过同行评审的主流大模型研究。这件事的意义不亚于技术本身：它把&quot;闭源宣传&quot;拉回到可复核的方法描述上。
+
+论文：DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning
+
+作者/机构：DeepSeek-AI（通讯作者梁文锋）
+
+发表：Nature 645, 633–638 (2025)；预印本 2025 年 1 月
+
+原文：https://www.nature.com/articles/s41586-025-09422-z
+
+预印本：https://arxiv.org/abs/2501.12948
+
+但 R1 的成功高度依赖&quot;答案可自动判对错&quot;这一前提。数学、代码、竞赛题满足，开放域写作和软件工程整体流程并不满足。论文自己也承认语言混杂、对提示敏感、工程类任务提升有限。这为随后两年的研究埋下伏笔。
+
+同一届 NeurIPS 2025 的亚军论文《Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?》给出了更尖锐的对照：很多强化学习后的&quot;新能力&quot;，其实在基座模型的采样分布里已经存在，强化学习更像是把已有路径的概率调高，而不是开辟新解法。这两篇放在一起读，才能看清&quot;推理能否被训练出来&quot;这个问题的真实边界。
+
+对照阅读：https://openreview.net/pdf?id=4OsgYD7em5
+
+2.2 测试时计算：把算力花在&quot;想更久&quot;上
+
+如果推理能力可以训练，那它是否也能在推理阶段被临时&quot;加算力&quot;买来？s1 给出的答案很朴素：可以，而且不需要复杂奖励模型。它只用 1000 个精选样本做监督微调，再配一个&quot;预算强制&quot;解码策略——模型想继续想就继续，想收尾就被强制收尾，从而把思考长度变成一个可调的旋钮。在此基础上，s1-32B 在竞赛数学上超过了当时更强的闭源推理模型，用很小的代价证明了&quot;测试时扩展&quot;是一条独立可用的杠杆。
+
+论文：s1: Simple Test-Time Scaling
+
+作者/机构：Niklas Muennighoff、Zitong Yang、Weijia Shi 等（斯坦福等）
+
+发表：arXiv 预印本，2025 年 1 月
+
+原文：https://arxiv.org/abs/2501.19393
+
+这条脉络的实际影响是产品化：推理强度档位、思考预算、长思考模式，本质上都是 s1 这类工作的工程化延伸。它也带来一个成本问题——&quot;每 token 成本&quot;之外多了&quot;每问题思考成本&quot;，这正是 2025 年之后推理加速、稀疏化和小模型蒸馏研究升温的直接原因。DeepSeek-R1 的蒸馏实验同样说明，大模型的推理轨迹迁移到小模型，性价比往往高于让小模型自己从零做强化学习。
+
+2.3 智能体：在有评价函数的地方真正干活
+
+2025 年最值得注意的智能体成果，不是能聊天的助手，而是能在数学和工程问题上产出可验证新结果的系统。AlphaEvolve 把大模型放进一个进化循环：模型改写代码，自动评估器打分，高分方案留下继续变异。它给 4×4 复数矩阵乘法找到了 48 次标量乘法的算法，是 56 年来对 Strassen 算法在该设定下的首次改进；在 50 多个开放数学问题上约 75% 复现了已知最优解，约 20% 超过已知最优解，还改进了 300 多年的&quot;接吻数问题&quot;。更务实的一笔是它已经在谷歌内部落地：数据中心调度回收约 0.7% 全球算力，TPU 电路简化进入下一代芯片，Gemini 关键内核加速 23%。
+
+论文：AlphaEvolve: A coding agent for scientific and algorithmic discovery
+
+作者/机构：Alexander Novikov、Ngân Vũ 等，Google DeepMind
+
+发表：arXiv 预印本 2025 年 6 月（基于 AlphaEvolve 的数学发现成果后续发表于 PNAS，2026）
+
+原文：https://arxiv.org/abs/2506.13131
+
+AlphaEvolve 揭示了一种可复制的范式：评价函数比模型能力更关键。凡是能自动验证对错的问题，智能体就能稳定地自我改进；反之，评测模糊的领域仍然难以闭环。这也解释了为什么 2025—2026 年智能体研究大量集中在代码、数学、芯片设计和实验自动化上。
+
+2.4 科学发现：从&quot;预测结构&quot;到&quot;推进学科&quot;
+
+如果说 AlphaEvolve 代表算法层面的发现，AlphaFold 3 则代表科学对象层面的扩张。此前的 AlphaFold 2 只处理蛋白质单链结构，AlphaFold 3 用统一的扩散式结构模块，把蛋白质、DNA、RNA、配体、离子和修饰残基放进同一个预测框架，并用 Pairformer 与扩散模块替代了原来的 Evoformer 加结构模块组合。在蛋白-配体复合物等关键任务上，精度显著超过现有对接工具。它的意义在于把&quot;结构预测&quot;从单一学科工具变成了药物研发的基础设施。
+
+论文：Accurate structure prediction of biomolecular interactions with AlphaFold 3
+
+作者/机构：Josh Abramson、Jonas Adler 等，Google DeepMind 与 Isomorphic Labs
+
+发表：Nature 630, 493–500 (2024)
+
+原文：https://www.nature.com/articles/s41586-024-07487-w
+
+DOI：https://doi.org/10.1038/s41586-024-07487-w
+
+这类工作的共同点值得注意：它们不是&quot;用 AI 写论文&quot;，而是在人类已有理论框架内提供此前算不出来的关键构件。科研 AI 的可靠形态，短期内更可能是这种&quot;补齐计算瓶颈&quot;的角色，而不是端到端替代研究者。
+
+2.5 架构之争：自回归不是唯一答案
+
+2025 年出现了一批明确挑战&quot;自回归是语言模型唯一正确形式&quot;的工作，其中最受关注的是 LLaDA。它从零训练一个扩散语言模型，用前向掩码加反向去噪的流程，让一个标准 Transformer 预测被掩码的 token。8B 规模的 LLaDA 在上下文学习上可与 LLaMA3 8B 这类同规模强模型竞争，经监督微调后也具备稳定的多轮对话与指令跟随能力，还在&quot;反转诗歌补全&quot;这类任务上超过 GPT-4o，说明自回归造成的顺序依赖并非不可绕开。
+
+论文：Large Language Diffusion Models
+
+作者/机构：Shen Nie、Fengqi Zhu 等，中国人民大学与蚂蚁集团
+
+发表：arXiv 预印本 2025 年 2 月；NeurIPS 2025 收录
+
+原文：https://arxiv.org/abs/2502.09992
+
+但要看清这条线的现实处境。ICML 2026 的两篇杰出论文恰好从正反两面夹住了扩散模型：一篇《The Flexibility Trap》指出，扩散语言模型所谓&quot;任意顺序生成&quot;在推理任务上反而成了陷阱，模型会借顺序自由绕开高不确定性 token，导致解空间过早坍缩，作者据此主张强化学习的 rollout 退回固定从左到右顺序（JustGRPO），只在推理阶段保留并行解码；另一篇则从采样理论把扩散生成的质量上限往上抬了一截。换句话说，扩散语言模型不是&quot;更先进的 Transformer&quot;，而是一条并行赛道，其优势尚未在通用推理上兑现。
+
+论文：The Flexibility Trap: Rethinking the Value of Arbitrary Order in Diffusion Language Models
+
+作者/机构：Zanlin Ni、Shenzhi Wang 等（清华大学黄高团队等）
+
+发表：ICML 2026 Outstanding Paper
+
+原文：https://arxiv.org/abs/2601.15165
+
+会议页：https://icml.cc/virtual/2026/oral/71086
+
+另一条更偏工程的架构线是状态空间模型。Mamba-2 的贡献不在于又造了一个新模型，而在于证明 SSM 与注意力其实是同一类结构化半可分矩阵的不同分解，由此得到的状态空间对偶框架让核心层比 Mamba 快 2—8 倍，同时保持与 Transformer 相当的语言建模能力。它把&quot;线性注意力能不能替代 Transformer&quot;这个争论从经验比较推进到了理论统一。
+
+论文：Transformers are SSMs: Generalized Models and Efficient Algorithms Through Structured State Space Duality
+
+作者/机构：Tri Dao（普林斯顿）、Albert Gu（CMU）
+
+发表：ICML 2024
+
+原文：https://arxiv.org/abs/2405.21060
+
+同期被 NeurIPS 2025 评为最佳论文的 Gated Attention 走的是另一条路：不换架构，只在缩放点积注意力之后加一个简单的 sigmoid 门控。作者在 30 种变体、15B MoE 和 1.7B 稠密模型、3.5 万亿 token 上系统对比后发现，这个几乎零成本的门控同时改善了性能、训练稳定性和长上下文表现，还缓解了注意力汇（attention sink）问题。这类工作说明架构研究正在从&quot;推倒重来&quot;转向&quot;精修关键部件&quot;。
+
+论文：Gated Attention for Large Language Models: Non-linearity, Sparsity, and Attention-Sink-Free
+
+作者/机构：Zihan Qiu、Zekun Wang 等（阿里通义等）
+
+发表：NeurIPS 2025 Best Paper
+
+原文：https://openreview.net/pdf?id=1b7whO4SfY
+
+在视觉生成一侧，NeurIPS 2024 最佳论文 VAR 提出了一个很直观的改动：不按栅格顺序逐 token 预测图像，而是从低分辨率到高分辨率逐尺度预测。这让 GPT 式自回归模型第一次在图像生成上全面超过扩散模型，FID 从 18.65 降到 1.73，推理快约 20 倍，并呈现出清晰的幂律缩放规律。它把&quot;语言模型的成功要素能否迁移到视觉&quot;这个问题从猜想变成了可测量的事实。
+
+论文：Visual Autoregressive Modeling: Scalable Image Generation via Next-Scale Prediction
+
+作者/机构：Keyu Tian、Yi Jiang 等（北京大学、字节跳动）
+
+发表：NeurIPS 2024 Best Paper
+
+原文：https://arxiv.org/pdf/2404.02905
+
+项目页：https://github.com/FoundationVision/VAR
+
+2.6 安全与知识更新：对齐不能只做&quot;前几个 token&quot;
+
+安全研究在 2025 年出现了概念层面的收敛。ICLR 2025 杰出论文《Safety Alignment Should be Made More Than Just a Few Tokens Deep》通过 KL 散度分析发现，主流对齐方法主要只改变了模型生成分布最前面的几个 token（例如拒绝前缀&quot;I cannot...&quot;），作者称之为&quot;浅层安全对齐&quot;。这解释了为什么简单的后缀攻击、前缀填充、解码参数调整甚至无害微调都能破解对齐。论文给出两条对策：用数据增强训练模型在&quot;已被诱导开场&quot;的情况下仍能拒绝，以及用正则化微调目标约束初始 token 的分布漂移。这一篇的价值在于把零散的越狱现象归到同一个根因上。
+
+论文：Safety Alignment Should be Made More Than Just a Few Tokens Deep
+
+作者/机构：Xiangyu Qi、Ashwinee Panda、Kaifeng Lyu 等（普林斯顿大学、Google DeepMind）
+
+发表：ICLR 2025 Outstanding Paper
+
+原文：https://openreview.net/pdf?id=6Mxhg9PtDE
+
+与安全相邻的是知识更新。ICLR 2025 另一篇杰出论文 AlphaEdit 处理的是&quot;改一个知识点却破坏一片旧知识&quot;的老问题。它的做法是先把参数扰动投影到保留原有知识的零空间，再执行编辑，等于给编辑加了一道&quot;不碰无关参数&quot;的约束。在 LLaMA3、GPT2-XL、GPT-J 上，只增加一行投影代码就让多数定位编辑方法的平均性能提升 36.7%。这代表了 2025 年模型治理的一条务实路线：不改权重来源，只做可控的局部修订。
+
+论文：AlphaEdit: Null-Space Constrained Model Editing for Language Models
+
+作者/机构：Junfeng Fang、Houcheng Jiang 等（新加坡国立大学、中国科学技术大学）
+
+发表：ICLR 2025 Outstanding Paper
+
+原文：https://arxiv.org/abs/2410.02355
+
+2.7 评测与批判：开始给&quot;繁荣&quot;记账
+
+NeurIPS 2025 最佳论文《Artificial Hivemind》做了一件此前少有人系统做的事：构建 2.6 万条开放式用户查询的数据集，发现不同大模型对同一开放问题的回答高度趋同，并把这种同质化称为&quot;人工蜂群思维&quot;。它提醒行业，基准分数上升不等于能力多样性上升，长期接触同质化输出可能反过来压缩人类思维的多样性。评测从&quot;能不能做对&quot;扩展到&quot;做得多不一样&quot;，这是三年里一个容易被忽略但很关键的方向转折。
+
+论文：Artificial Hivemind: The Open-Ended Homogeneity of Language Models (and Beyond)
+
+作者/机构：Liwei Jiang、Yuanjun Chai 等（华盛顿大学、CMU、AI2、斯坦福等）
+
+发表：NeurIPS 2025 Best Paper
+
+原文：https://openreview.net/forum?id=saDOrrnNTz
+
+同届最佳论文中还有一篇《1000 Layer Networks for Self-Supervised RL》，把强化学习网络从常见的 2—5 层推到 1000 层，显著提升了自监督目标达成能力。它与前文的推理讨论形成呼应：深度和规模在 RL 里同样有效，只是此前被&quot;RL 必须用小网络&quot;的惯性忽视了。
+
+论文：1000 Layer Networks for Self-Supervised RL: Scaling Depth Can Enable New Goal-Reaching Capabilities
+
+作者/机构：Kevin Wang、Ishaan Javali、Michał Bortkiewicz 等（普林斯顿、华沙理工大学等）
+
+发表：NeurIPS 2025 Best Paper
+
+原文：https://openreview.net/pdf?id=s0JVsx3bx1
+
+3 12 篇代表性论文清单
+
+按方向归类，同一方向内按发表时间排序。序号仅用于检索，不代表重要性排名。
+
+#
+
+	
+
+方向
+
+	
+
+论文
+
+	
+
+发表
+
+	
+
+一句话贡献
+
+	
+
+原文链接
+
+
+
+
+1
+
+	
+
+架构
+
+	
+
+Transformers are SSMs（Mamba-2）
+
+	
+
+ICML 2024
+
+	
+
+证明 SSM 与注意力同源于结构化半可分矩阵，核心层快 2—8 倍
+
+	
+
+https://arxiv.org/abs/2405.21060
+
+
+
+
+2
+
+	
+
+视觉生成
+
+	
+
+Visual Autoregressive Modeling（VAR）
+
+	
+
+NeurIPS 2024 最佳论文
+
+	
+
+逐尺度自回归首次让 GPT 式模型在图像生成上超越扩散模型
+
+	
+
+https://arxiv.org/pdf/2404.02905
+
+
+
+
+3
+
+	
+
+AI for Science
+
+	
+
+Accurate structure prediction of biomolecular interactions with AlphaFold 3
+
+	
+
+Nature 2024
+
+	
+
+统一预测蛋白、核酸、配体、离子的复合物结构
+
+	
+
+https://www.nature.com/articles/s41586-024-07487-w
+
+
+
+
+4
+
+	
+
+推理
+
+	
+
+DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via RL
+
+	
+
+Nature 2025（预印本 2025-01）
+
+	
+
+纯强化学习激发自我验证与反思，首个通过同行评审的主流大模型研究
+
+	
+
+https://www.nature.com/articles/s41586-025-09422-z
+
+
+
+
+5
+
+	
+
+测试时计算
+
+	
+
+s1: Simple Test-Time Scaling
+
+	
+
+arXiv 2025-01
+
+	
+
+1000 样本加预算强制解码，把思考长度变成可调旋钮
+
+	
+
+https://arxiv.org/abs/2501.19393
+
+
+
+
+6
+
+	
+
+架构
+
+	
+
+Large Language Diffusion Models（LLaDA）
+
+	
+
+arXiv 2025-02 / NeurIPS 2025
+
+	
+
+从零训练的扩散语言模型在通用任务上比肩同规模自回归模型
+
+	
+
+https://arxiv.org/abs/2502.09992
+
+
+
+
+7
+
+	
+
+安全
+
+	
+
+Safety Alignment Should be Made More Than Just a Few Tokens Deep
+
+	
+
+ICLR 2025 杰出论文
+
+	
+
+揭示&quot;浅层安全对齐&quot;是越狱与微调攻击的共同根因
+
+	
+
+https://openreview.net/pdf?id=6Mxhg9PtDE
+
+
+
+
+8
+
+	
+
+知识编辑
+
+	
+
+AlphaEdit: Null-Space Constrained Model Editing
+
+	
+
+ICLR 2025 杰出论文
+
+	
+
+把编辑扰动投影到零空间，平均提升编辑性能 36.7%
+
+	
+
+https://arxiv.org/abs/2410.02355
+
+
+
+
+9
+
+	
+
+智能体
+
+	
+
+AlphaEvolve: A coding agent for scientific and algorithmic discovery
+
+	
+
+arXiv 2025-06 / PNAS 2026
+
+	
+
+进化式编码智能体改进 56 年未破的矩阵乘法算法并落地生产
+
+	
+
+https://arxiv.org/abs/2506.13131
+
+
+
+
+10
+
+	
+
+评测
+
+	
+
+Artificial Hivemind: The Open-Ended Homogeneity of Language Models
+
+	
+
+NeurIPS 2025 最佳论文
+
+	
+
+用 2.6 万条开放查询量化大模型输出的同质化
+
+	
+
+https://openreview.net/forum?id=saDOrrnNTz
+
+
+
+
+11
+
+	
+
+架构
+
+	
+
+Gated Attention for Large Language Models
+
+	
+
+NeurIPS 2025 最佳论文
+
+	
+
+一个 sigmoid 门控同时改善性能、稳定性与长上下文
+
+	
+
+https://openreview.net/pdf?id=1b7whO4SfY
+
+
+
+
+12
+
+	
+
+范式批判
+
+	
+
+The Flexibility Trap: Rethinking the Value of Arbitrary Order in Diffusion Language Models
+
+	
+
+ICML 2026 杰出论文
+
+	
+
+证明扩散语言模型的&quot;任意顺序&quot;在推理上是陷阱，主张固定顺序 rollout
+
+	
+
+https://arxiv.org/abs/2601.15165
+
+延伸阅读（不计入 12 篇，但与主线直接相关）：
+
+Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?（NeurIPS 2025 Runner-up）：https://openreview.net/pdf?id=4OsgYD7em5
+
+1000 Layer Networks for Self-Supervised RL（NeurIPS 2025 最佳论文）：https://openreview.net/pdf?id=s0JVsx3bx1
+
+High-Accuracy Sampling for Diffusion Models and Log-Concave Distributions（ICML 2026 杰出论文）：https://arxiv.org/abs/2602.01338
+
+4 三年演进的四点观察
+
+第一，能力的来源被拆成了三段。 预训练给知识与表征，后训练（RL、偏好优化）给行为与推理习惯，测试时给临时的算力投入。2024 年之前大家只讨论第一段，2025 年之后三段都能单独优化、单独定价。这直接改变了产品形态：同一个模型可以按任务难度选择思考预算，也可以按预算选择蒸馏后的小模型。
+
+第二，评价函数成为智能体的分水岭。 AlphaEvolve、AlphaFold 3、代码智能体的共同点是任务有客观验证标准。反过来，写作、咨询、策略类任务虽然用户多，但难以形成自我改进闭环，也就难以出现同级别的自动化突破。选择 AI 应用场景时，先问&quot;这个任务的对错能否被自动判定&quot;，比问&quot;模型够不够强&quot;更能预测成败。
+
+第三，最佳论文的风向从&quot;更强&quot;转向&quot;更准&quot;。 2024 年的最佳论文多在展示新范式（VAR、Mamba-2），2025—2026 年的最佳论文大量在做归因、纠偏和证伪（浅层对齐、任意顺序陷阱、RL 是否真扩展推理、输出同质化）。这说明领域进入成熟期的典型特征：增量进步变慢，但对既有结论的检验变严。对从业者来说，这意味着照搬论文结论的风险上升，需要看实验条件与失效边界。
+
+第四，效率与安全正在从附属议题变成一等议题。 门控注意力、状态空间对偶、扩散采样理论、知识编辑、浅层对齐，这些工作的共同诉求都是&quot;在不大改模型的前提下提升可用性与可控性&quot;。在算力成本和监管压力同时上升的环境里，这类&quot;精修型&quot;研究大概率会继续占据最佳论文的主流。
+
+5 使用说明与信息核实
+
+论文链接优先给出的原文入口：Nature 正刊、arXiv 摘要页、OpenReview 官方 PDF。会议页与项目页作为补充。
+
+年份标注以首次公开时间为准，正式发表时间在括号或字段中单列，二者不一致时以正式发表信息为准。
+
+12 篇的入选依据侧重方向代表性与同行认可度，不追求覆盖所有子领域；多模态、具身智能、推荐系统、AI 芯片等方向同样在快速发展，但为避免清单失焦未纳入。
+
+引用前建议核对最新版本：arXiv 预印本可能已有修订版，会议论文以 proceedings 版本为准。
+
+6 组会选读方案（三篇）
+
+受时间限制，优先选三篇能互相形成对照、且每篇都有一张图能讲完全部论点的，分别覆盖测试时计算、智能体、范式批判三条线。
+
+6.1 第一篇：s1: Simple Test-Time Scaling（约 15 分钟）
+
+理由：方法极简、结论直观，且直接回应&quot;是不是靠模型变大&quot;——32B 模型打赢了更强的闭源模型。适合作为开场。
+
+重点图：Figure 1（测试时扩展曲线，横轴是思考 token 数，AIME24 从 50% 拉到 57%）
+
+投屏首选：Figure 3（预算强制实例，追加一个 &quot;Wait&quot; 把即将收尾的错误推理救回来），非本领域的人也能一眼看懂
+
+重点节：§3.1 Budget forcing（方法只有&quot;强制结束&quot;和&quot;追加 Wait&quot;两句话）；被追问数据量时翻 §5.1 数据消融（随机选、选最长、只保多样各会掉约 30%）
+
+原文：https://arxiv.org/abs/2501.19393
+
+6.2 第二篇：AlphaEvolve（约 15 分钟）
+
+理由：智能体方向最硬的落地证据，有&quot;56 年后首次改进 Strassen&quot;这种记忆点，且能自然引出&quot;评价函数比模型能力更关键&quot;。
+
+重点图：Figure 1（系统总览：程序数据库 → 提示采样 → LLM 生成 diff → 评估器打分 → 回写数据库）；需要细节时用 Figure 2 展开图
+
+重点表：Table 1（FunSearch 与 AlphaEvolve 的能力对比：从单函数十几行到整个代码文件数百行；小模型无收益、SOTA 模型有收益），最适合回答&quot;为什么这次不一样&quot;
+
+重点节：§2.4 评估（级联筛选 + 并行评估）；§3.1 矩阵乘法结果表（4×4 复数从 49 次降到 48 次）
+
+工程落地一句话带过：数据中心调度回收约 0.7% 全球算力、TPU 算术电路简化、Gemini 关键内核加速 23%
+
+原文：https://arxiv.org/abs/2506.13131
+
+6.3 第三篇：The Flexibility Trap（约 15 分钟）
+
+理由：反直觉、有争议，最适合组会讨论；也正好体现&quot;最佳论文从展示范式转向证伪&quot;这条趋势。
+
+核心图：Figure 1 左（Pass@k 对比，k 越大 AR 顺序优势越明显），全文论点的单图版
+
+机制图：Figure 2(a)(b)（forking token 处的熵尖峰，AR 必须直面，任意顺序可以绕开，导致&quot;熵退化&quot;）
+
+补充图：Figure 4（解空间覆盖，HumanEval 上 21.3% 的题只有 AR 能解，反向仅 0.6%）；Figure 5（block size 越大越差，单调下降）
+
+重点节：§3.2 Entropy Degradation；结论部分的 JustGRPO（GSM8K 89.1%、MATH-500 45.1%，且保留并行解码）
+
+原文：https://arxiv.org/abs/2601.15165
+
+6.4 串场建议
+
+三篇可以串成一句话：s1 说明&quot;多花算力能换准确率&quot;，AlphaEvolve 说明&quot;有评价函数时算力能换成真发现&quot;，Flexibility Trap 说明&quot;算力和自由度用错地方反而是负收益&quot;。合起来正好反驳&quot;只是模型变大&quot;，同时承认算力仍是核心变量——只是花法变了。
+
+如果更想要稳妥、不易被质疑的组合，可换成 DeepSeek-R1（Nature 2025）、AlphaFold 3（Nature 2024）、AlphaEvolve；代价是讨论度略低。</pre></main></html>

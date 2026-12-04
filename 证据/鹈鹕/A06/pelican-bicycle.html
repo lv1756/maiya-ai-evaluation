@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>鹈鹕骑自行车</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #eef3f7;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    overflow: hidden;
+  }
+
+  .stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, #eef3f7 0%, #e2eaf2 100%);
+  }
+
+  .scene {
+    width: min(96vw, 1200px);
+    max-height: 88vh;
+    height: auto;
+    display: block;
+    border-radius: 20px;
+    box-shadow: 0 24px 60px rgba(30, 45, 65, 0.16);
+  }
+
+  /* ---------- 昼夜 ---------- */
+  .sky-day, .sun, .day-hill { opacity: 1; transition: opacity .65s ease; }
+  .sky-night, .stars, .moon, .night-hill { opacity: 0; transition: opacity .65s ease; }
+  .night .sky-day, .night .sun, .night .day-hill { opacity: 0; }
+  .night .sky-night, .night .stars, .night .moon, .night .night-hill { opacity: 1; }
+
+  .stars circle { animation: twinkle 3s ease-in-out infinite; }
+  .stars circle:nth-child(2n) { animation-delay: .7s; }
+  .stars circle:nth-child(3n) { animation-delay: 1.4s; }
+
+  /* ---------- 动画 ---------- */
+  .spin {
+    animation: spin 1.6s linear infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .float-slow { animation: drift 52s linear infinite; }
+  .float-fast { animation: drift 34s linear infinite; animation-delay: -10s; }
+  .road-dash { animation: road 1s linear infinite; }
+  .bob {
+    animation: bob 1.6s ease-in-out infinite;
+    transform-box: view-box;
+    transform-origin: 470px 300px;
+  }
+  .head-bob {
+    animation: headBob 1.6s ease-in-out infinite;
+    transform-box: view-box;
+    transform-origin: 560px 160px;
+  }
+  .leg-near {
+    animation: pedalNear 1.6s ease-in-out infinite;
+    transform-box: view-box;
+    transform-origin: 487px 284px;
+  }
+  .leg-far {
+    animation: pedalFar 1.6s ease-in-out infinite;
+    transform-box: view-box;
+    transform-origin: 466px 280px;
+  }
+  .wing { animation: wing 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 18% 22%; }
+  .pouch { animation: pouch 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: top left; }
+  .scarf-tail { animation: scarf 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: right center; }
+  .streak { animation: streak 1.5s linear infinite; opacity: .5; }
+  .streak:nth-of-type(2) { animation-delay: .5s; }
+  .streak:nth-of-type(3) { animation-delay: 1s; }
+  .streak:nth-of-type(4) { animation-delay: 1.3s; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes drift { from { transform: translateX(-340px); } to { transform: translateX(1380px); } }
+  @keyframes road { from { transform: translateX(0); } to { transform: translateX(-80px); } }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0) rotate(-0.5deg); }
+    50%      { transform: translateY(-5px) rotate(0.5deg); }
+  }
+  @keyframes headBob {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50%      { transform: translateY(3px) rotate(-2.5deg); }
+  }
+  @keyframes pedalNear {
+    0%, 100% { transform: rotate(-6deg) translateY(0); }
+    50%      { transform: rotate(6deg) translateY(-6px); }
+  }
+  @keyframes pedalFar {
+    0%, 100% { transform: rotate(5deg) translateY(-6px); }
+    50%      { transform: rotate(-5deg) translateY(0); }
+  }
+  @keyframes wing {
+    0%, 100% { transform: rotate(0deg); }
+    50%      { transform: rotate(-3.5deg); }
+  }
+  @keyframes pouch {
+    0%, 100% { transform: scaleY(1); }
+    50%      { transform: scaleY(1.08); }
+  }
+  @keyframes scarf {
+    0%, 100% { transform: rotate(0deg) skewY(0deg); }
+    50%      { transform: rotate(3deg) skewY(3deg); }
+  }
+  @keyframes streak {
+    0%   { transform: translateX(0); opacity: 0; }
+    25%  { opacity: .55; }
+    100% { transform: translateX(-200px); opacity: 0; }
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: .3; }
+    50%      { opacity: 1; }
+  }
+
+  /* ---------- 界面控件 ---------- */
+  .badge {
+    position: absolute;
+    top: 22px;
+    left: 26px;
+    z-index: 3;
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .74);
+    backdrop-filter: blur(8px);
+    color: #33414f;
+    font-size: 13px;
+    letter-spacing: .08em;
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgba(30, 50, 70, .1);
+    user-select: none;
+  }
+
+  .toggle {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    z-index: 3;
+    border: 0;
+    cursor: pointer;
+    padding: 9px 18px 9px 14px;
+    border-radius: 999px;
+    background: rgba(38, 46, 60, .86);
+    color: #f4f8fb;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    box-shadow: 0 6px 18px rgba(30, 45, 65, .22);
+    transition: transform .18s ease;
+    font-family: inherit;
+  }
+  .toggle:hover { transform: translateY(-1px); }
+  .toggle:active { transform: translateY(1px); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="badge">PELICAN CRUISER · 兜风中</div>
+  <button class="toggle" id="modeBtn" type="button" aria-label="切换昼夜">
+    <span id="modeIcon">🌙</span><span id="modeText">切换夜景</span>
+  </button>
+
+  <svg class="scene" id="scene" viewBox="0 0 1000 560" role="img" aria-label="一只鹈鹕骑着自行车">
+    <defs>
+      <linearGradient id="daySky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#bfe3f7" />
+        <stop offset="55%" stop-color="#dbedf9" />
+        <stop offset="100%" stop-color="#f8f1e5" />
+      </linearGradient>
+      <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#101a36" />
+        <stop offset="55%" stop-color="#1c2a50" />
+        <stop offset="100%" stop-color="#33406b" />
+      </linearGradient>
+      <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#aacba3" />
+        <stop offset="100%" stop-color="#8db58b" />
+      </linearGradient>
+      <linearGradient id="hillNear" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#88b483" />
+        <stop offset="100%" stop-color="#6b996a" />
+      </linearGradient>
+      <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#5d6672" />
+        <stop offset="100%" stop-color="#464e59" />
+      </linearGradient>
+      <radialGradient id="sunGlow">
+        <stop offset="30%" stop-color="#ffeaa8" stop-opacity=".9" />
+        <stop offset="100%" stop-color="#ffeaa8" stop-opacity="0" />
+      </radialGradient>
+      <radialGradient id="moonGlow">
+        <stop offset="35%" stop-color="#e8f0ff" stop-opacity=".5" />
+        <stop offset="100%" stop-color="#e8f0ff" stop-opacity="0" />
+      </radialGradient>
+      <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#ffffff" />
+        <stop offset="68%" stop-color="#fdfaf2" />
+        <stop offset="100%" stop-color="#ece5d6" />
+      </linearGradient>
+      <linearGradient id="beakGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#f7b451" />
+        <stop offset="100%" stop-color="#e59428" />
+      </linearGradient>
+    </defs>
+
+    <!-- 天空 -->
+    <rect class="sky-day" x="0" y="0" width="1000" height="560" fill="url(#daySky)" />
+    <rect class="sky-night" x="0" y="0" width="1000" height="560" fill="url(#nightSky)" />
+
+    <!-- 星与月 -->
+    <g class="stars" fill="#fdfbf2">
+      <circle cx="120" cy="70" r="2.4" />
+      <circle cx="220" cy="130" r="1.8" />
+      <circle cx="330" cy="58" r="2.2" />
+      <circle cx="450" cy="112" r="1.6" />
+      <circle cx="560" cy="52" r="2.6" />
+      <circle cx="690" cy="98" r="1.9" />
+      <circle cx="790" cy="58" r="2.3" />
+      <circle cx="905" cy="142" r="1.7" />
+      <circle cx="40" cy="150" r="1.8" />
+      <circle cx="640" cy="168" r="1.5" />
+    </g>
+    <g class="moon">
+      <circle cx="862" cy="96" r="62" fill="url(#moonGlow)" />
+      <circle cx="862" cy="96" r="30" fill="#f3f7ff" />
+      <circle cx="852" cy="88" r="6" fill="#e3ebf8" />
+      <circle cx="874" cy="105" r="4.5" fill="#e3ebf8" />
+      <circle cx="866" cy="79" r="3.5" fill="#e3ebf8" />
+    </g>
+
+    <!-- 太阳（移到左上，避开鹈鹕） -->
+    <g class="sun">
+      <circle cx="150" cy="112" r="104" fill="url(#sunGlow)" />
+      <circle cx="150" cy="112" r="40" fill="#ffd76e" />
+    </g>
+
+    <!-- 云 -->
+    <g fill="#ffffff">
+      <g class="float-slow" opacity=".92">
+        <ellipse cx="392" cy="86" rx="56" ry="24" />
+        <ellipse cx="438" cy="74" rx="42" ry="24" />
+        <ellipse cx="348" cy="76" rx="36" ry="21" />
+      </g>
+      <g class="float-fast" opacity=".72">
+        <ellipse cx="700" cy="152" rx="46" ry="20" />
+        <ellipse cx="737" cy="143" rx="32" ry="19" />
+        <ellipse cx="664" cy="145" rx="28" ry="16" />
+      </g>
+    </g>
+
+    <!-- 远山 -->
+    <g class="day-hill">
+      <path d="M0 430 C 120 340, 240 350, 360 405 C 470 455, 560 350, 700 390 C 810 422, 900 360, 1000 400 L1000 500 L0 500 Z" fill="url(#hillFar)" opacity=".85" />
+      <path d="M0 470 C 150 405, 300 415, 430 452 C 560 489, 700 420, 860 448 C 920 459, 970 450, 1000 442 L1000 520 L0 520 Z" fill="url(#hillNear)" />
+    </g>
+    <g class="night-hill">
+      <path d="M0 430 C 120 340, 240 350, 360 405 C 470 455, 560 350, 700 390 C 810 422, 900 360, 1000 400 L1000 500 L0 500 Z" fill="#2c3b64" opacity=".9" />
+      <path d="M0 470 C 150 405, 300 415, 430 452 C 560 489, 700 420, 860 448 C 920 459, 970 450, 1000 442 L1000 520 L0 520 Z" fill="#223155" />
+    </g>
+
+    <!-- 路面 -->
+    <rect x="0" y="470" width="1000" height="90" fill="url(#road)" />
+    <rect x="0" y="470" width="1000" height="5" fill="#78838f" opacity=".7" />
+    <g class="road-dash" fill="#f2e8cf" opacity=".72">
+      <rect x="20" y="523" width="48" height="7" rx="3.5" />
+      <rect x="100" y="523" width="48" height="7" rx="3.5" />
+      <rect x="180" y="523" width="48" height="7" rx="3.5" />
+      <rect x="260" y="523" width="48" height="7" rx="3.5" />
+      <rect x="340" y="523" width="48" height="7" rx="3.5" />
+      <rect x="420" y="523" width="48" height="7" rx="3.5" />
+      <rect x="500" y="523" width="48" height="7" rx="3.5" />
+      <rect x="580" y="523" width="48" height="7" rx="3.5" />
+      <rect x="660" y="523" width="48" height="7" rx="3.5" />
+      <rect x="740" y="523" width="48" height="7" rx="3.5" />
+      <rect x="820" y="523" width="48" height="7" rx="3.5" />
+      <rect x="900" y="523" width="48" height="7" rx="3.5" />
+      <rect x="980" y="523" width="48" height="7" rx="3.5" />
+    </g>
+
+    <!-- 速度线 -->
+    <g fill="#ffffff">
+      <rect class="streak" x="150" y="252" width="92" height="5" rx="2.5" />
+      <rect class="streak" x="108" y="302" width="70" height="4" rx="2" />
+      <rect class="streak" x="168" y="348" width="102" height="4" rx="2" />
+      <rect class="streak" x="126" y="394" width="62" height="4" rx="2" />
+    </g>
+
+    <!-- ================= 自行车 + 鹈鹕 ================= -->
+    <g>
+      <ellipse cx="520" cy="482" rx="232" ry="13" fill="#2b3340" opacity=".16" />
+
+      <!-- 后轮 -->
+      <g>
+        <circle cx="350" cy="400" r="80" fill="none" stroke="#2b323b" stroke-width="11" />
+        <g class="spin">
+          <g stroke="#b9c2cc" stroke-width="3">
+            <line x1="350" y1="328" x2="350" y2="472" />
+            <line x1="278" y1="400" x2="422" y2="400" />
+            <line x1="299" y1="349" x2="401" y2="451" />
+            <line x1="401" y1="349" x2="299" y2="451" />
+            <line x1="317" y1="333" x2="383" y2="467" />
+            <line x1="383" y1="333" x2="317" y2="467" />
+          </g>
+          <circle cx="350" cy="400" r="8" fill="#3b434e" />
+          <circle cx="350" cy="400" r="3" fill="#c9d1da" />
+        </g>
+      </g>
+
+      <!-- 前轮 -->
+      <g>
+        <circle cx="700" cy="400" r="80" fill="none" stroke="#2b323b" stroke-width="11" />
+        <g class="spin">
+          <g stroke="#b9c2cc" stroke-width="3">
+            <line x1="700" y1="328" x2="700" y2="472" />
+            <line x1="628" y1="400" x2="772" y2="400" />
+            <line x1="649" y1="349" x2="751" y2="451" />
+            <line x1="751" y1="349" x2="649" y2="451" />
+            <line x1="667" y1="333" x2="733" y2="467" />
+            <line x1="733" y1="333" x2="667" y2="467" />
+          </g>
+          <circle cx="700" cy="400" r="8" fill="#3b434e" />
+          <circle cx="700" cy="400" r="3" fill="#c9d1da" />
+        </g>
+      </g>
+
+      <!-- 链条 -->
+      <g fill="none" stroke="#8d98a4" stroke-width="4" stroke-dasharray="6 4" opacity=".85">
+        <path d="M350 388 L500 384" />
+        <path d="M350 412 L500 416" />
+      </g>
+
+      <!-- 车架 -->
+      <g fill="none" stroke="#e2574c" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="350" y1="400" x2="500" y2="400" />
+        <line x1="350" y1="400" x2="444" y2="292" />
+        <line x1="444" y1="292" x2="500" y2="400" />
+        <line x1="444" y1="292" x2="654" y2="302" />
+        <line x1="500" y1="400" x2="658" y2="306" />
+        <line x1="656" y1="296" x2="680" y2="352" />
+        <line x1="680" y1="352" x2="700" y2="400" />
+      </g>
+      <g fill="none" stroke="#ff8f7e" stroke-width="4" stroke-linecap="round" opacity=".7">
+        <line x1="354" y1="394" x2="496" y2="394" />
+        <line x1="450" y1="297" x2="649" y2="307" />
+      </g>
+
+      <!-- 车把 -->
+      <g fill="none" stroke="#39414c" stroke-width="11" stroke-linecap="round">
+        <line x1="656" y1="298" x2="646" y2="272" />
+        <path d="M646 272 C 650 262, 668 262, 682 270" />
+      </g>
+      <circle cx="684" cy="271" r="7" fill="#39414c" />
+
+      <!-- 车铃 -->
+      <circle cx="636" cy="284" r="8" fill="#f2c14e" stroke="#c99a2e" stroke-width="2" />
+
+      <!-- 座垫 -->
+      <path d="M402 288 C 414 277, 452 273, 470 283 C 464 296, 422 301, 402 288 Z" fill="#39414c" />
+      <path d="M404 285 C 418 278, 448 276, 464 283" fill="none" stroke="#59636f" stroke-width="3" stroke-linecap="round" />
+
+      <!-- 挡泥板 -->
+      <path d="M296 368 A 82 82 0 0 1 402 364" fill="none" stroke="#e2574c" stroke-width="8" stroke-linecap="round" opacity=".9" />
+
+      <!-- 牙盘 + 曲柄 + 踏板 -->
+      <g>
+        <circle cx="500" cy="400" r="17" fill="none" stroke="#9aa4b0" stroke-width="4" opacity=".75" />
+        <circle cx="500" cy="400" r="7" fill="#39414c" />
+        <g stroke="#39414c" stroke-width="8" stroke-linecap="round">
+          <line x1="500" y1="400" x2="524" y2="424" />
+          <line x1="500" y1="400" x2="476" y2="376" />
+        </g>
+        <rect x="512" y="422" width="26" height="8" rx="3.5" fill="#2f3640" transform="rotate(45 525 426)" />
+        <rect x="464" y="368" width="26" height="8" rx="3.5" fill="#2f3640" transform="rotate(45 477 372)" />
+      </g>
+
+      <!-- ===== 鹈鹕 ===== -->
+      <g class="bob">
+        <!-- 尾羽 -->
+        <g stroke="#d8cfbc" stroke-width="2" fill="#efe8d9" stroke-linejoin="round">
+          <path d="M398 208 L316 176 L338 210 Z" />
+          <path d="M396 222 L312 214 L344 236 Z" />
+          <path d="M400 238 L328 254 L360 260 Z" />
+        </g>
+
+        <!-- 远侧腿 -->
+        <g class="leg-far" opacity=".95">
+          <path d="M466 280 C 488 302, 502 322, 500 342" fill="none" stroke="#d98f30" stroke-width="10" stroke-linecap="round" />
+          <path d="M500 342 C 494 352, 486 362, 478 368" fill="none" stroke="#d98f30" stroke-width="9" stroke-linecap="round" />
+          <path d="M462 368 C 470 361, 483 361, 491 368 C 485 375, 469 376, 462 368 Z" fill="#e0a041" />
+        </g>
+
+        <!-- 身体 -->
+        <ellipse cx="470" cy="212" rx="99" ry="78" fill="url(#bodyGrad)" stroke="#ded5c3" stroke-width="2" />
+
+        <!-- 翅膀 -->
+        <g class="wing">
+          <path d="M400 184 C 446 154, 524 170, 542 206 C 528 232, 488 244, 452 242 C 420 240, 396 216, 400 184 Z" fill="#f4efe2" stroke="#d8cfbc" stroke-width="2" />
+          <path d="M404 196 C 440 176, 496 182, 528 202" fill="none" stroke="#e2dac7" stroke-width="2.5" stroke-linecap="round" opacity=".9" />
+          <path d="M410 214 C 448 196, 500 202, 532 220" fill="none" stroke="#e2dac7" stroke-width="2.5" stroke-linecap="round" opacity=".9" />
+          <path d="M452 242 C 486 242, 518 230, 538 212 C 522 236, 486 250, 452 246 Z" fill="#e8e0cd" opacity=".85" />
+        </g>
+
+        <!-- 近侧腿 -->
+        <g class="leg-near">
+          <path d="M487 284 C 516 306, 534 324, 524 350" fill="none" stroke="#f0a844" stroke-width="11" stroke-linecap="round" />
+          <path d="M524 350 C 520 358, 518 366, 517 372" fill="none" stroke="#f0a844" stroke-width="10" stroke-linecap="round" />
+          <path d="M502 376 C 511 367, 526 367, 535 376 C 528 384, 510 385, 502 376 Z" fill="#f5b155" stroke="#e09a3c" stroke-width="1.5" />
+        </g>
+
+        <!-- 脖子 + 头 -->
+        <g class="head-bob">
+          <path d="M502 178 C 520 148, 542 132, 568 118" fill="none" stroke="#fdfbf4" stroke-width="44" stroke-linecap="round" />
+          <path d="M508 172 C 526 148, 544 136, 566 124" fill="none" stroke="#ffffff" stroke-width="16" stroke-linecap="round" opacity=".85" />
+          <circle cx="590" cy="108" r="34" fill="#fdfbf4" stroke="#ded5c3" stroke-width="2" />
+
+          <!-- 头冠 -->
+          <path d="M568 82 C 576 64, 594 60, 606 68 C 592 73, 584 82, 582 94 Z" fill="#f0e9da" />
+          <path d="M574 88 C 582 74, 594 71, 602 76" fill="none" stroke="#e3dbc9" stroke-width="2" stroke-linecap="round" />
+
+          <!-- 喉袋 -->
+          <path class="pouch" d="M622 114 C 654 160, 728 160, 768 116 L770 118 L624 118 Z" fill="#f8c273" stroke="#e3a03e" stroke-width="2" stroke-linejoin="round" />
+          <path d="M648 126 C 676 144, 716 144, 744 126" fill="none" stroke="#eab25e" stroke-width="2" opacity=".8" />
+
+          <!-- 上喙 -->
+          <path d="M614 90 L 774 108 L 618 119 Z" fill="url(#beakGrad)" stroke="#d98a28" stroke-width="2" stroke-linejoin="round" />
+          <path d="M624 100 L 762 110" fill="none" stroke="#ffd68f" stroke-width="2.5" opacity=".85" />
+          <path d="M744 108 C 758 108, 770 108, 774 108" fill="none" stroke="#c97a1e" stroke-width="3" stroke-linecap="round" />
+
+          <!-- 眼睛 -->
+          <circle cx="597" cy="99" r="7.5" fill="#26303c" />
+          <circle cx="599.5" cy="96.5" r="2.6" fill="#ffffff" />
+
+          <!-- 腮红 -->
+          <ellipse cx="571" cy="122" rx="9" ry="5" fill="#f6c3b4" opacity=".65" />
+        </g>
+
+        <!-- 围巾 -->
+        <g>
+          <g class="scarf-tail">
+            <path d="M520 172 C 498 180, 478 182, 460 176 C 472 188, 496 190, 516 186 Z" fill="#3d91c4" />
+            <path d="M520 184 C 500 196, 482 202, 466 200 C 478 210, 500 208, 518 198 Z" fill="#4aa3d8" />
+          </g>
+          <ellipse cx="531" cy="164" rx="27" ry="10" fill="#4aa3d8" transform="rotate(-40 531 164)" />
+          <ellipse cx="531" cy="164" rx="27" ry="10" fill="none" stroke="#2f81b3" stroke-width="2" transform="rotate(-40 531 164)" />
+          <path d="M522 158 C 530 168, 542 172, 552 168" fill="none" stroke="#2f81b3" stroke-width="2" opacity=".6" />
+        </g>
+      </g>
+    </g>
+  </svg>
+</div>
+
+<script>
+  const btn = document.getElementById('modeBtn');
+  const scene = document.getElementById('scene');
+  const icon = document.getElementById('modeIcon');
+  const text = document.getElementById('modeText');
+
+  btn.addEventListener('click', () => {
+    const night = scene.classList.toggle('night');
+    icon.textContent = night ? '☀️' : '🌙';
+    text.textContent = night ? '切换白天' : '切换夜景';
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data:; script-src 'self' file:; frame-src 'self' file:; object-src 'none'; connect-src 'none';">
+<title>鹈鹕骑车 · 20 个成品</title>
+<link rel="stylesheet" href="report.css">
+<link rel="stylesheet" href="edition.css">
+<script src="report-data.js" defer></script>
+<script src="report.js" defer></script>
+</head>
+<body data-page="gallery">
+<header class="top"><div class="wrap">
+<nav class="nav" aria-label="报告导航">
+<a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>麦芽 AI 实测报告</a>
+<div class="navlinks"><a href="index.html">企业五题</a><a href="#gallery-stats">耗时对照</a><a href="#all-works" aria-current="page">成品画廊</a></div></nav>
+<div class="hero gallery-hero">
+ <div><p class="meta"><time datetime="2026-12-03">2026.12.03</time> · 同一提示重复生成</p>
+ <h1>鹈鹕骑车 <em>× 20</em></h1>
+ <p>全栈官与小李各做十次。对照桌面和手机截图，或一次浏览全部原始动画。</p>
+ <a class="button primary gallery-cta" href="#all-works">浏览 20 个成品 ↓</a></div>
+ <figure class="hero-media" aria-label="两个存档成品预览">
+  <a href="#all-works" data-cover-id="A03"><img src="证据/鹈鹕/A03/桌面.jpg" alt="全栈官第 3 次，红围巾鹈鹕和车筐"><span>A03 · 全栈官第 3 次</span></a>
+  <a href="#all-works" data-cover-id="B07"><img src="证据/鹈鹕/B07/桌面.jpg" alt="小李第 7 次，回头的鹈鹕和红色自行车"><span>B07 · 小李第 7 次</span></a>
+ </figure>
+</div></div></header>
+<main class="wrap">
+<section class="gallery-metrics"><div class="section-head stats-heading"><div><h2>耗时与差异</h2><p class="muted">耗时变异系数看等待波动，画面差异看截图上的配色与构图变化。</p></div></div><div class="stats" id="gallery-stats"></div></section>
+<section id="all-works" class="gallery-intro">
+<div class="section-head"><div><h2>全部 20 个结果</h2><p class="muted">A 为麦芽·全栈官，B 为小李。按第 1 次到第 10 次排列。</p></div><div class="toolbar" id="views" aria-label="查看截图类型"><button type="button" data-view="desk" aria-pressed="true">桌面截图</button><button type="button" data-view="mob" aria-pressed="false">手机截图</button><button type="button" data-view="live" aria-pressed="false">全部动画</button></div></div>
+<div id="gallery"></div></section>
+<details class="panel method"><summary>画面差异怎么计算</summary>
+<p>将存档的桌面截图统一缩为 160×100 像素，对齐后计算每个像素的 RGB 平均绝对差，除以 255。每次与同组其余九次比较，再取平均；组内指标对 45 对作品取平均。背景、构图和动画取帧都会影响数值，画面好坏可对照截图和动画。</p>
+<p>耗时来自平台轨迹页。全栈官先提交，两组存在重叠运行。手机画面来自窄视口复测，分辨率为 390×844。</p></details>
+</main>
+<footer class="edition-footer">麦芽 AI 实测报告　·　<a href="index.html">返回企业五题</a></footer>
+<dialog id="work"><div class="dialog-head"><h2 id="work-title"></h2><div class="toolbar"><button type="button" id="prev">上一个</button><button type="button" id="next">下一个</button><button type="button" id="close">关闭</button></div></div><div id="work-content"></div></dialog>
+</body></html>

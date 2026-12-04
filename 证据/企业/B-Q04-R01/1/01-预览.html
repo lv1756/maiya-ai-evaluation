@@ -1,0 +1,135 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="../../../../report.css"><title>平台文档正文.txt</title><main class="preview"><h1>平台文档正文.txt</h1><p>归档正文</p><p><a class="button" href="01-平台文档正文.txt" download>下载原件</a></p><pre>近三年 AI 发展方向与 12 篇代表性论文清单
+
+统计口径：2023 年秋 — 2026 年 12 月（近三年，个别奠基性论文可略微前置）。以 arXiv 首次公开时间与影响面为依据，侧重「方向代表性」而非单纯刷榜成绩。所有链接均已逐条核验可访问，可直接点开。
+
+一、总体判断：AI 的主战场已经从「模型更大」转向「模型会想、会做、会看、会造」
+
+过去三年，AI 的演进可以概括为六条主线：
+
+推理范式革命：从「堆预训练参数」转向「花推理时的算力」。思维链、强化学习驱动的长思考（RL with verifiable rewards）、测试时算力扩展成为新的性能增长点。
+
+架构不再只有 Transformer：MoE 大规模落地（稀疏激活降本），状态空间模型（Mamba）、扩散语言模型（LLaDA）成为对自回归范式的正面挑战。
+
+多模态成为标配：视觉语言模型从「能看图」进化到「任意分辨率、任意长视频」，统一的多模态理解与生成架构逐步成型。
+
+Agent 从演示走向可评测：工具调用、计算机操作、软件工程等真实环境基准建立，Agent 有了公认的「考卷」。
+
+开源权重成为第二极：Llama、DeepSeek、Qwen、Kimi 等开放权重模型在能力上逼近闭源前沿，成本与生态成为竞争焦点。
+
+从数字世界走向物理世界与世界模型：视觉-语言-动作模型（VLA）让机器人复用互联网预训练知识，视频生成升级为视频基础模型，世界模型被重新定义为「给 Agent 提供可交互反馈的代理」。
+
+下面按方向组织 12 篇代表性论文。
+
+二、方向一：稀疏架构与开放权重成为主流
+1. Mixtral of Experts
+
+时间：2024-01-08
+
+链接：https://arxiv.org/abs/2401.04088
+
+做了什么：8×7B 的稀疏混合专家模型，每 token 只激活 2 个专家，用远低于稠密大模型的推理成本达到相近效果，并开源权重。
+
+为什么重要：把 MoE 从实验室技巧变成可公开复现的工程范式，此后几乎所有主流开源模型都采用了稀疏架构。
+
+2. The Llama 3 Herd of Models
+
+时间：2024-07-31
+
+链接：https://arxiv.org/abs/2407.21783
+
+做了什么：405B 稠密 Transformer，128K 上下文，完整公开预训练与后训练流程（含 SFT、拒绝采样、DPO、工具调用），并同步开源 Llama Guard 3。
+
+为什么重要：开放权重模型第一次在广泛任务上对标闭源前沿，确立了「开放模型 + 完整安全体系」的发布范式，也把 405B 变成了行业规模标杆。
+
+3. DeepSeek-V3 Technical Report
+
+时间：2024-12-27
+
+链接：https://arxiv.org/abs/2412.19437
+
+做了什么：671B 总参数、每 token 激活 37B 的 MoE 模型，采用多头潜在注意力（MLA）、无辅助损失的负载均衡与多 token 预测，用约 278 万 GPU 小时完成训练。
+
+为什么重要：证明了「极致工程优化」可以在算力受限下做出前沿效果，把训练成本问题推上台面，深刻影响了 2025 年整个行业的效率竞赛。
+
+三、方向二：推理能力与测试时算力（Reasoning / Test-time Compute）
+4. DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning
+
+时间：2025-01-22
+
+链接：https://arxiv.org/abs/2501.12948
+
+做了什么：证明不依赖人类标注的推理轨迹，仅用纯强化学习（基于可验证奖励）就能让模型自发涌现长链思考、自我验证与反思行为。
+
+为什么重要：把「推理能力」从昂贵的标注工程变成可规模化的训练信号，直接引爆 2025 年全行业的推理模型竞赛，也是开源推理模型生态的起点。
+
+5. Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters
+
+时间：2024-08-06
+
+链接：https://arxiv.org/abs/2408.03314
+
+做了什么：系统回答「给定固定推理算力预算，怎么花最值」，并对比「继续增大预训练参数」，发现在难题上优化测试时算力可能比增大模型更划算。
+
+为什么重要：为「推理时扩展」提供了理论依据与工程指南，改变了业界对预训练算力和推理算力如何权衡的直觉，是 o1 类路线的关键前置研究。
+
+6. Qwen3 Technical Report
+
+时间：2025-05-14
+
+链接：https://arxiv.org/abs/2505.09388
+
+做了什么：把「思考模式」与「非思考模式」统一进同一套模型，尺寸覆盖 0.6B—235B，稠密与 MoE 架构并存，同时提升多语言与效率表现。
+
+为什么重要：代表推理能力产品化的成熟形态——按任务难度切换思考深度，而不用在两个模型之间来回切换；也是国产开源模型进入全球第一梯队的标志性技术文档。
+
+四、方向三：架构不再只有 Transformer
+7. Mamba: Linear-Time Sequence Modeling with Selective State Spaces
+
+时间：2023-12-01
+
+链接：https://arxiv.org/abs/2312.00752
+
+做了什么：指出此前线性时间架构的关键短板是「无法做基于内容的推理」，提出让状态空间模型参数随输入变化的选择性机制，在语言任务上首次追平同规模 Transformer，且序列长度线性扩展。
+
+为什么重要：给了「注意力不是唯一解」一个可信的工程答案，此后混合架构（状态空间 + 注意力）成为长上下文与高效推理的重要路线。
+
+同方向的补充阅读：LLaDA（Large Language Diffusion Models，https://arxiv.org/abs/2502.09992）用扩散模型从零训练语言模型，在多项基准上接近自回归模型，是「非自回归生成」的代表性尝试。
+
+五、方向四：多模态与超长上下文
+8. Gemini 1.5: Unlocking multimodal understanding across millions of tokens of context
+
+时间：2024-03-08
+
+链接：https://arxiv.org/abs/2403.05530
+
+做了什么：把上下文窗口推到百万级 token，在多模态长上下文检索上接近完美召回，可跨多份长文档、数小时视频与音频做细粒度推理。
+
+为什么重要：把「长上下文」从参数指标变成可用能力，直接开启 2024—2025 年百万上下文、长视频理解的军备竞赛，也改变了 RAG 与长文本处理的工程取舍。
+
+9. Qwen2-VL: Enhancing Vision-Language Model&#x27;s Perception of the World at Any Resolution
+
+时间：2024-09-18
+
+链接：https://arxiv.org/abs/2409.12191
+
+做了什么：提出 Naive Dynamic Resolution，把任意分辨率图像动态切成数量可变的视觉 token；配合多模态旋转位置编码（M-RoPE），统一处理文本、图像与视频。
+
+为什么重要：解决了 VLM「固定分辨率」这一长期工程痛点，让模型按内容复杂度分配视觉算力；该思路随后被大量开源 VLM 采用，是端侧与文档理解场景的关键技术。
+
+六、方向五：Agent——从演示到可评测
+
+10. SWE-bench: Can Language Models Resolve Real-World GitHub Issues?
+
+11. OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments
+
+七、方向六：从数字世界走向物理世界与世界模型
+
+12. OpenVLA: An Open-Source Vision-Language-Action Model
+
+八、12 篇论文速查表
+
+九、总结：这 12 篇串起来的四条趋势线
+
+附一：2026 年最新动向（前沿尚未定型，但方向信号明确）
+
+附二：未入选但值得一读的补充材料</pre></main></html>
